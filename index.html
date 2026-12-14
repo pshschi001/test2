@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f1ea">
+  <meta name="theme-color" content="#f8faf8">
   <title>井字對決 — Tic Tac Toe</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
     :root {
       color-scheme: light;
-      --paper: #f3f1ea;
-      --ink: #20221f;
-      --muted: #777970;
-      --line: #deded5;
-      --green: #285b45;
-      --green-dark: #1d4635;
+      --paper: #f8faf8;
+      --ink: #1e2822;
+      --muted: #747d76;
+      --line: #e3eae4;
+      --green: #2c6b4b;
+      --green-dark: #22563c;
       --coral: #df7058;
-      --card: #fbfaf6;
+      --card: #ffffff;
     }
     * { box-sizing: border-box; }
     body {
@@ -39,18 +39,18 @@
     header { text-align: center; margin-bottom: 26px; }
     h1 { margin: 0; font-size: clamp(36px, 10vw, 50px); letter-spacing: -.075em; line-height: 1.05; font-weight: 800; }
     .subtitle { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
-    .panel { background: var(--card); border: 1px solid #e8e7df; border-radius: 24px; padding: 22px; box-shadow: 0 18px 55px #3437290b; }
-    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; gap: 4px; background: #efeee8; border-radius: 13px; margin-bottom: 20px; }
+    .panel { background: var(--card); border: 1px solid #e6ece7; border-radius: 24px; padding: 22px; box-shadow: 0 18px 55px #3437290b; }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; gap: 4px; background: #f0f4f0; border-radius: 13px; margin-bottom: 20px; }
     .mode-btn { border: 0; background: transparent; color: var(--muted); border-radius: 10px; padding: 11px 8px; font: 700 13px Manrope, sans-serif; cursor: pointer; transition: .18s ease; }
     .mode-btn[aria-pressed="true"] { color: var(--ink); background: var(--card); box-shadow: 0 2px 8px #20221f12; }
     .status-row { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin: 0 2px 14px; }
     .turn { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
-    .turn-mark { width: 30px; height: 30px; display: grid; place-items: center; background: #f0eee7; color: var(--green); border-radius: 9px; font-size: 18px; font-weight: 800; }
+    .turn-mark { width: 30px; height: 30px; display: grid; place-items: center; background: #eef4ef; color: var(--green); border-radius: 9px; font-size: 18px; font-weight: 800; }
     .turn-mark.o { color: var(--coral); }
     .round-label { color: var(--muted); font: 11px "DM Mono", monospace; }
     .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; aspect-ratio: 1; }
-    .cell { position: relative; border: 1px solid #e9e8df; border-radius: 17px; background: #f4f3ed; color: var(--green); font: 800 clamp(48px, 17vw, 76px) Manrope, sans-serif; cursor: pointer; transition: background .18s, transform .18s, border-color .18s; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
-    .cell:hover:enabled { background: #efeee6; transform: translateY(-2px); border-color: #d5d7ca; }
+    .cell { position: relative; border: 1px solid #e5ece6; border-radius: 17px; background: #f5f8f5; color: var(--green); font: 800 clamp(48px, 17vw, 76px) Manrope, sans-serif; cursor: pointer; transition: background .18s, transform .18s, border-color .18s; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
+    .cell:hover:enabled { background: #eef5ef; transform: translateY(-2px); border-color: #cdddcf; }
     .cell:focus-visible, button:focus-visible { outline: 3px solid #8ab197; outline-offset: 3px; }
     .cell.o { color: var(--coral); }
     .cell:disabled { cursor: default; }
@@ -60,8 +60,8 @@
     .action { flex: 1; border: 0; border-radius: 12px; padding: 14px; font: 700 13px Manrope, sans-serif; cursor: pointer; transition: .18s ease; }
     .action.primary { color: white; background: var(--green); }
     .action.primary:hover { background: var(--green-dark); }
-    .action.secondary { color: #50534b; background: #efeee8; }
-    .action.secondary:hover { background: #e8e7df; }
+    .action.secondary { color: #505b52; background: #f0f4f0; }
+    .action.secondary:hover { background: #e8f0e9; }
     .scores { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 18px; padding-top: 17px; border-top: 1px solid var(--line); }
     .score { text-align: center; border-right: 1px solid var(--line); }
     .score:last-child { border: 0; }
