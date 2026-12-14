@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f1ea">
+  <title>井字對決 — Tic Tac Toe</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root {
+      color-scheme: light;
+      --paper: #f3f1ea;
+      --ink: #20221f;
+      --muted: #777970;
+      --line: #deded5;
+      --green: #285b45;
+      --green-dark: #1d4635;
+      --coral: #df7058;
+      --card: #fbfaf6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Manrope, "Noto Sans TC", "PingFang TC", sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 32px 18px;
+    }
+    .app { width: min(100%, 480px); }
+    .topline { display: flex; justify-content: space-between; align-items: center; margin-bottom: 38px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .brand-mark { display: grid; grid-template-columns: repeat(2, 7px); gap: 3px; transform: rotate(-8deg); }
+    .brand-mark i { display: block; width: 7px; height: 7px; border-radius: 2px; background: var(--green); }
+    .brand-mark i:nth-child(2), .brand-mark i:nth-child(3) { background: var(--coral); }
+    .eyebrow { font: 11px "DM Mono", monospace; color: var(--muted); letter-spacing: .08em; }
+    header { text-align: center; margin-bottom: 26px; }
+    h1 { margin: 0; font-size: clamp(36px, 10vw, 50px); letter-spacing: -.075em; line-height: 1.05; font-weight: 800; }
+    .subtitle { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+    .panel { background: var(--card); border: 1px solid #e8e7df; border-radius: 24px; padding: 22px; box-shadow: 0 18px 55px #3437290b; }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; gap: 4px; background: #efeee8; border-radius: 13px; margin-bottom: 20px; }
+    .mode-btn { border: 0; background: transparent; color: var(--muted); border-radius: 10px; padding: 11px 8px; font: 700 13px Manrope, sans-serif; cursor: pointer; transition: .18s ease; }
+    .mode-btn[aria-pressed="true"] { color: var(--ink); background: var(--card); box-shadow: 0 2px 8px #20221f12; }
+    .status-row { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin: 0 2px 14px; }
+    .turn { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
+    .turn-mark { width: 30px; height: 30px; display: grid; place-items: center; background: #f0eee7; color: var(--green); border-radius: 9px; font-size: 18px; font-weight: 800; }
+    .turn-mark.o { color: var(--coral); }
+    .round-label { color: var(--muted); font: 11px "DM Mono", monospace; }
+    .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; aspect-ratio: 1; }
+    .cell { position: relative; border: 1px solid #e9e8df; border-radius: 17px; background: #f4f3ed; color: var(--green); font: 800 clamp(48px, 17vw, 76px) Manrope, sans-serif; cursor: pointer; transition: background .18s, transform .18s, border-color .18s; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
+    .cell:hover:enabled { background: #efeee6; transform: translateY(-2px); border-color: #d5d7ca; }
+    .cell:focus-visible, button:focus-visible { outline: 3px solid #8ab197; outline-offset: 3px; }
+    .cell.o { color: var(--coral); }
+    .cell:disabled { cursor: default; }
+    .cell.win { background: #e6eee7; border-color: #aac3af; }
+    .cell.o.win { background: #f8eae5; border-color: #e8b3a4; }
+    .bottom-row { display: flex; gap: 10px; margin-top: 18px; }
+    .action { flex: 1; border: 0; border-radius: 12px; padding: 14px; font: 700 13px Manrope, sans-serif; cursor: pointer; transition: .18s ease; }
+    .action.primary { color: white; background: var(--green); }
+    .action.primary:hover { background: var(--green-dark); }
+    .action.secondary { color: #50534b; background: #efeee8; }
+    .action.secondary:hover { background: #e8e7df; }
+    .scores { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 18px; padding-top: 17px; border-top: 1px solid var(--line); }
+    .score { text-align: center; border-right: 1px solid var(--line); }
+    .score:last-child { border: 0; }
+    .score-label { color: var(--muted); font-size: 11px; }
+    .score-value { display: block; margin-top: 3px; font: 500 20px "DM Mono", monospace; }
+    .score:first-child .score-value { color: var(--green); }
+    .score:nth-child(2) .score-value { color: var(--coral); }
+    footer { text-align: center; color: #999a91; font: 10px "DM Mono", monospace; letter-spacing: .08em; margin-top: 24px; }
+    @media (max-width: 390px) { .panel { padding: 17px; border-radius: 20px; } .board { gap: 7px; } .cell { border-radius: 14px; } .topline { margin-bottom: 27px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topline">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> 小小棋局</div>
+      <span class="eyebrow">NO. 001&nbsp; / &nbsp;CLASSIC</span>
+    </div>
+    <header>
+      <h1>井字對決</h1>
+      <p class="subtitle">三個連成一線，贏下這一局。</p>
+    </header>
+
+    <section class="panel" aria-label="井字遊戲">
+      <div class="mode-switch" role="group" aria-label="選擇遊戲模式">
+        <button class="mode-btn" id="computerMode" aria-pressed="true">🤖&nbsp; 對戰電腦</button>
+        <button class="mode-btn" id="friendMode" aria-pressed="false">👥&nbsp; 雙人對戰</button>
+      </div>
+      <div class="status-row" aria-live="polite">
+        <div class="turn"><span class="turn-mark" id="turnMark">X</span><span id="status">輪到你了</span></div>
+        <span class="round-label" id="roundLabel">ROUND 01</span>
+      </div>
+      <div class="board" id="board" role="grid" aria-label="井字棋盤"></div>
+      <div class="bottom-row">
+        <button class="action primary" id="restart">重新開始</button>
+        <button class="action secondary" id="resetScores">清除紀錄</button>
+      </div>
+      <div class="scores" aria-label="戰績">
+        <div class="score"><span class="score-label" id="xLabel">你（X）</span><span class="score-value" id="xScore">0</span></div>
+        <div class="score"><span class="score-label">平手</span><span class="score-value" id="drawScore">0</span></div>
+        <div class="score"><span class="score-label" id="oLabel">電腦（O）</span><span class="score-value" id="oScore">0</span></div>
+      </div>
+    </section>
+    <footer>TAKE YOUR TIME · MAKE YOUR MOVE</footer>
+  </main>
+  <script>
+    (() => {
+      const boardEl = document.querySelector('#board');
+      const statusEl = document.querySelector('#status');
+      const markEl = document.querySelector('#turnMark');
+      const roundEl = document.querySelector('#roundLabel');
+      const computerMode = document.querySelector('#computerMode');
+      const friendMode = document.querySelector('#friendMode');
+      const xLabel = document.querySelector('#xLabel');
+      const oLabel = document.querySelector('#oLabel');
+      const winningLines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+      let cells = Array(9).fill('');
+      let current = 'X';
+      let mode = 'computer';
+      let gameOver = false;
+      let round = 1;
+      let scores = { X: 0, O: 0, draw: 0 };
+      let winningLine = [];
+
+      function render() {
+        boardEl.innerHTML = '';
+        cells.forEach((value, index) => {
+          const button = document.createElement('button');
+          button.className = `cell${value === 'O' ? ' o' : ''}${winningLine.includes(index) ? ' win' : ''}`;
+          button.type = 'button';
+          button.setAttribute('role', 'gridcell');
+          button.setAttribute('aria-label', `第 ${Math.floor(index / 3) + 1} 列，第 ${(index % 3) + 1} 欄${value ? `，${value}` : '，空格'}`);
+          button.textContent = value;
+          button.disabled = gameOver || Boolean(value) || (mode === 'computer' && current === 'O');
+          button.addEventListener('click', () => play(index));
+          boardEl.append(button);
+        });
+        markEl.textContent = current;
+        markEl.classList.toggle('o', current === 'O');
+        roundEl.textContent = `ROUND ${String(round).padStart(2, '0')}`;
+        document.querySelector('#xScore').textContent = scores.X;
+        document.querySelector('#oScore').textContent = scores.O;
+        document.querySelector('#drawScore').textContent = scores.draw;
+      }
+
+      function winnerOf(state) {
+        for (const line of winningLines) {
+          const [a, b, c] = line;
+          if (state[a] && state[a] === state[b] && state[a] === state[c]) return { player: state[a], line };
+        }
+        return null;
+      }
+
+      function finish(result) {
+        gameOver = true;
+        if (result) {
+          winningLine = result.line;
+          scores[result.player]++;
+          statusEl.textContent = mode === 'computer'
+            ? (result.player === 'X' ? '漂亮！你贏了' : '電腦贏了，再來一局？')
+            : `${result.player} 勝出！恭喜`;
+        } else {
+          scores.draw++;
+          statusEl.textContent = '平手！棋逢敵手';
+        }
+        render();
+      }
+
+      function play(index) {
+        if (gameOver || cells[index] || (mode === 'computer' && current === 'O')) return;
+        cells[index] = current;
+        const result = winnerOf(cells);
+        if (result) return finish(result);
+        if (cells.every(Boolean)) return finish(null);
+        current = current === 'X' ? 'O' : 'X';
+        render();
+        if (mode === 'computer' && current === 'O') {
+          statusEl.textContent = '電腦思考中…';
+          window.setTimeout(() => {
+            if (gameOver || mode !== 'computer') return;
+            const move = bestMove(cells);
+            cells[move] = 'O';
+            const computerWin = winnerOf(cells);
+            if (computerWin) return finish(computerWin);
+            if (cells.every(Boolean)) return finish(null);
+            current = 'X';
+            statusEl.textContent = '輪到你了';
+            render();
+          }, 350);
+        } else {
+          statusEl.textContent = mode === 'computer' ? '輪到你了' : `輪到 ${current}`;
+        }
+      }
+
+      function bestMove(state) {
+        let best = -Infinity;
+        let move = state.findIndex(v => !v);
+        state.forEach((value, index) => {
+          if (value) return;
+          state[index] = 'O';
+          const score = minimax(state, false, 0);
+          state[index] = '';
+          if (score > best) { best = score; move = index; }
+        });
+        return move;
+      }
+
+      function minimax(state, maximizing, depth) {
+        const result = winnerOf(state);
+        if (result) return result.player === 'O' ? 10 - depth : depth - 10;
+        if (state.every(Boolean)) return 0;
+        let best = maximizing ? -Infinity : Infinity;
+        for (let i = 0; i < state.length; i++) {
+          if (state[i]) continue;
+          state[i] = maximizing ? 'O' : 'X';
+          const score = minimax(state, !maximizing, depth + 1);
+          state[i] = '';
+          best = maximizing ? Math.max(best, score) : Math.min(best, score);
+        }
+        return best;
+      }
+
+      function newRound() {
+        cells = Array(9).fill('');
+        current = 'X';
+        gameOver = false;
+        winningLine = [];
+        round++;
+        statusEl.textContent = '輪到你了';
+        render();
+      }
+
+      function setMode(nextMode) {
+        mode = nextMode;
+        computerMode.setAttribute('aria-pressed', String(mode === 'computer'));
+        friendMode.setAttribute('aria-pressed', String(mode === 'friend'));
+        xLabel.textContent = mode === 'computer' ? '你（X）' : '玩家 X';
+        oLabel.textContent = mode === 'computer' ? '電腦（O）' : '玩家 O';
+        scores = { X: 0, O: 0, draw: 0 };
+        round = 0;
+        newRound();
+      }
+
+      computerMode.addEventListener('click', () => setMode('computer'));
+      friendMode.addEventListener('click', () => setMode('friend'));
+      document.querySelector('#restart').addEventListener('click', newRound);
+      document.querySelector('#resetScores').addEventListener('click', () => {
+        scores = { X: 0, O: 0, draw: 0 };
+        render();
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
+
